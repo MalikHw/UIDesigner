@@ -1,6 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
-#include <Geode/loader/Dispatch.hpp>
+#include <Geode/loader/EventExport.hpp>
 
 #define MY_MOD_ID "camila314.uidesigner"
 using namespace geode::prelude;
@@ -16,7 +16,7 @@ namespace uidesigner {
 
         VirtualDOMManager();
     public:
-        static VirtualDOMManager* get() GEODE_EVENT_EXPORT_NORES(&VirtualDOMManager::get, ());
+        GEODE_EVENT_EXPORT(VirtualDOMManager*, get, (), ());
 
         virtual VirtualNode* initialize(CCLayer*);
         virtual void registerType(std::string_view name, VirtualCreator ctor);

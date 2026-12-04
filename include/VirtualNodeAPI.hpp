@@ -30,7 +30,7 @@ namespace uidesigner {
         void removeFromParent() override $_export(&VirtualNode::removeFromParent, (this));
         void update(float dt) override $_export(&VirtualNode::update, (this, dt));
 
-        void replaceTether(CCNode*) GEODE_EVENT_EXPORT_NORES(&VirtualNode::replaceTether, (this, std::declval<CCNode*>()));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, replaceTether, (CCNode*), (this, node));
 
         virtual void settings() $_export(&VirtualNode::settings, (this));
         virtual void updateTether() $_export(&VirtualNode::updateTether, (this));
@@ -39,7 +39,7 @@ namespace uidesigner {
         virtual matjson::Value exportJSON() $_export(&VirtualNode::exportJSON, (this));
         virtual void importJSON(matjson::Value value) $_export(&VirtualNode::importJSON, (this, value));
 
-        std::string emitAttributes(matjson::Value json, int indent = 0) GEODE_EVENT_EXPORT_NORES(&VirtualNode::emitAttributes, (this, json, indent));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, std::string, emitAttributes, (matjson::Value json, int indent = 0), (this, json, indent));
     };
 
     #ifdef GEODE_DEFINE_EVENT_EXPORTS
