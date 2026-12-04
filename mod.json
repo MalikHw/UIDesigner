@@ -12,7 +12,7 @@
 	"dependencies": {
 		"geode.devtools": {
 			"id": "geode.devtools",
-			"version": ">=v1.15.1",
+			"version": "v1.15.1",
 			"importance": "required"
 		}
 	},
