@@ -1,6 +1,6 @@
 #include "VirtualRGBA.hpp"
 #undef GEODE_DEFINE_EVENT_EXPORTS
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 class VirtualSprite : public VirtualRGBA, RegisterDOM<VirtualSprite, "Sprite"> {
     std::string m_spriteName = "GJ_lock_001.png";

@@ -1,6 +1,6 @@
 #include <VirtualNode.hpp>
 #include <Geode/Geode.hpp>
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 class VirtualToggle : public VirtualNode, RegisterDOM<VirtualToggle, "Toggle"> {
 	std::string m_onSprite = "GJ_checkOn_001.png";

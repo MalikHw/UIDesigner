@@ -1,5 +1,5 @@
 #include <VirtualNode.hpp>
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 
 /*

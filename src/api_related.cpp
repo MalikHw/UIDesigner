@@ -1,4 +1,4 @@
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 
 void example() {

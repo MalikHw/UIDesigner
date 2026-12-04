@@ -1,5 +1,5 @@
 #include "VirtualRGBA.hpp"
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 class VirtualScrollable : public VirtualRGBA, RegisterDOM<VirtualScrollable, "Scrollable"> {
 	bool m_scrollEnabled = false;

@@ -1,5 +1,5 @@
 #include <VirtualNode.hpp>
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 class VirtualNineButton : public VirtualNode, RegisterDOM<VirtualNineButton, "Nine Button"> {
 	std::string m_spriteName = "GJ_button_01.png";

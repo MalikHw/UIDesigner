@@ -29,7 +29,7 @@ You can add your own support for UIDesigner by including the `VirtualNodeAPI.hpp
 
 ```cpp
 #include <camila314.uidesigner/include/VirtualNodeAPI.hpp>
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 using namespace uidesigner;
 

@@ -1,5 +1,5 @@
 #include "VirtualRGBA.hpp"
-#include <geode.devtools/include/API.hpp>
+#include <geode.devtools/API.hpp>
 
 class VirtualNineSlice : public VirtualRGBA, RegisterDOM<VirtualNineSlice, "Nine Slice"> {
     std::string m_spriteName = "GJ_square01.png";
