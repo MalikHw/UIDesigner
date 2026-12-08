@@ -125,7 +125,7 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 			m_filter = value["filter"].asString().unwrapOr("");
 			m_customFilter = true;
 		} else {
-			m_commonFilter = std::clamp(value["filter"].asInt().unwrapOr(defaultFilter), 0, (int)filterValues.size() - 1);
+			m_commonFilter = std::clamp((int)value["filter"].asInt().unwrapOr(defaultFilter), 0, (int)filterValues.size() - 1);
 			m_customFilter = false;
 		}
 
