@@ -5,7 +5,7 @@
 
 
 
-bool VirtualNode::init() {
+bool VirtualNode::initImpl() {
 	CCNode::init();
 	autorelease();
 
@@ -16,7 +16,7 @@ bool VirtualNode::init() {
 	return true;
 }
 
-void VirtualNode::addTetherChild(VirtualNode* virt) {
+void VirtualNode::addTetherChildImpl(VirtualNode* virt) {
 	virt->m_tether->removeFromParentAndCleanup(false);
 
 	auto parent = virt->getParent();
@@ -35,14 +35,14 @@ void VirtualNode::addTetherChild(VirtualNode* virt) {
 	}
 }
 
-void VirtualNode::addChild(CCNode* child, int a, int b) {
+void VirtualNode::addChildImpl(CCNode* child, int a, int b) {
 	CCNode::addChild(child, a, b);
 	if (auto virt = typeinfo_cast<VirtualNode*>(child)) {
 		addTetherChild(virt);
 	}
 }
 
-void VirtualNode::removeFromParent() {
+void VirtualNode::removeFromParentImpl() {
 	CCNode::removeFromParent();
 	m_tether->removeFromParent();
 }
@@ -64,12 +64,12 @@ void VirtualNode::replaceTether(CCNode* tether) {
 	}
 }
 
-void VirtualNode::update(float dt) {
+void VirtualNode::updateImpl(float dt) {
 	updateLayout();
 	updateTether();
 }
 
-void VirtualNode::updateTether() {
+void VirtualNode::updateTetherImpl() {
 	m_tether->setID(getID());
 	m_tether->setPosition(getPosition());
 
@@ -98,7 +98,7 @@ void VirtualNode::updateTether() {
 	m_tether->setAnchorPoint(getAnchorPoint());
 }
 
-std::string VirtualNode::emitCode(int indent) {
+std::string VirtualNode::emitCodeImpl(int indent) {
 	std::string ind(indent, ' ');
 	std::string out = ind + "Build<CCNode>::create()\n";
 
@@ -275,7 +275,7 @@ std::string VirtualNode::emitAttributes(matjson::Value json, int indent) {
 	return out;
 }
 
-matjson::Value VirtualNode::exportJSON() {
+matjson::Value VirtualNode::exportJSONImpl() {
 	matjson::Value obj;
 
 	obj["type"] = "Node";
@@ -411,7 +411,7 @@ matjson::Value VirtualNode::exportJSON() {
 	return obj;
 }
 
-void VirtualNode::importJSON(matjson::Value obj) {
+void VirtualNode::importJSONImpl(matjson::Value obj) {
 
 	if (obj["type"] == "Node" && obj["menu"].asBool().unwrapOr(false)) {
 		m_tether = CCMenu::create();
@@ -530,7 +530,7 @@ void VirtualNode::importJSON(matjson::Value obj) {
 	}
 }
 
-void VirtualNode::settings() {
+void VirtualNode::settingsImpl() {
 	std::string id = getID();
 	devtools::nextItemWidth(200.f);
 

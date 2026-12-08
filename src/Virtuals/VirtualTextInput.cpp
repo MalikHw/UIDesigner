@@ -16,6 +16,22 @@ constexpr std::array filters = {
 	"Alphabetic"
 };
 
+// same order as the names above (old v5 enum order), v6 CommonFilter is a bitmask now
+constexpr std::array filterValues = {
+	CommonFilter::Uint,
+	CommonFilter::Int,
+	CommonFilter::Float,
+	CommonFilter::ID,
+	CommonFilter::Name,
+	CommonFilter::Any,
+	CommonFilter::Hex,
+	CommonFilter::Base64Normal,
+	CommonFilter::Base64URL,
+	CommonFilter::Alphanumeric,
+	CommonFilter::Alphabetic
+};
+constexpr int defaultFilter = 5; // Any
+
 class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text Input"> {
 	std::string m_placeholder = "Enter text...";
 
@@ -24,13 +40,13 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 
 	std::string m_label = "";
 
-	int m_commonFilter = static_cast<int>(CommonFilter::Any);
+	int m_commonFilter = defaultFilter;
 	std::string m_filter;
 	bool m_customFilter = false;
 
 	unsigned int m_maxLength = 0;
 	bool m_isPassword = false;
-	TextInputAlign m_align;
+	int m_align = 0; // 0 = center, 1 = left (kept from v5 so old json still loads)
 
 	std::string m_value = "";
 	bool m_valueDirty = false;
@@ -87,11 +103,11 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 		if (m_customFilter) {
 			setValIf("filter", m_filter, "");
 		} else {
-			setValIf("filter", static_cast<int>(m_commonFilter), static_cast<int>(CommonFilter::Any));
+			setValIf("filter", m_commonFilter, defaultFilter);
 		}
 		setValIf("maxLength", m_maxLength, 0);
 		setValIf("isPassword", m_isPassword, false);
-		setValIf("align", static_cast<int>(m_align), static_cast<int>(TextInputAlign::Center));
+		setValIf("align", m_align, 0);
 		setValIf("value", m_value, "");
 
 		return obj;
@@ -109,13 +125,13 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 			m_filter = value["filter"].asString().unwrapOr("");
 			m_customFilter = true;
 		} else {
-			m_commonFilter = value["filter"].asInt().unwrapOr(static_cast<int>(CommonFilter::Any));
+			m_commonFilter = std::clamp(value["filter"].asInt().unwrapOr(defaultFilter), 0, (int)filterValues.size() - 1);
 			m_customFilter = false;
 		}
 
 		m_maxLength = static_cast<unsigned int>(value["maxLength"].asInt().unwrapOr(0));
 		m_isPassword = value["isPassword"].asBool().unwrapOr(false);
-		m_align = static_cast<TextInputAlign>(value["align"].asInt().unwrapOr(static_cast<int>(TextInputAlign::Center)));
+		m_align = value["align"].asInt().unwrapOr(0);
 		m_value = value["value"].asString().unwrapOr("");
 	}
 
@@ -133,13 +149,13 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 		if (m_customFilter) {
 			emitIf(m_filter, "", fmt::format("setFilter({})", fmtString(m_filter)));
 		} else {
-			emitIf(static_cast<CommonFilter>(m_commonFilter), CommonFilter::Any, fmt::format("setCommonFilter(CommonFilter::{})", filters[m_commonFilter]));
+			emitIf(m_commonFilter, defaultFilter, fmt::format("setCommonFilter(CommonFilter::{})", filters[m_commonFilter]));
 		}
 		emitIf(m_maxLength, 0, fmt::format("setMaxCharCount({})", m_maxLength));
 		emitIf(m_isPassword, false, "setPasswordMode(true)");
-		emitIf(m_align, TextInputAlign::Center, fmt::format("setTextAlign(TextInputAlign::{})", m_align == TextInputAlign::Center ? "Center" : "Left"));
+		emitIf(m_align, 0, fmt::format("setAlignment(Label::Alignment::{})", m_align == 0 ? "Center" : "Left"));
 		emitIf(m_value, "", fmt::format("setString({})", fmtString(m_value)));
-		emitIf(getContentWidth(), 200.f, fmt::format("setWidth({}f)", fmtFloat(getContentWidth())));
+		emitIf(getContentWidth(), 200.f, fmt::format("setContentWidth({}f)", fmtFloat(getContentWidth())));
 
 		auto json = exportJSON();
 		json.erase("size");
@@ -161,15 +177,15 @@ class VirtualTextInput : public VirtualNode, RegisterDOM<VirtualTextInput, "Text
 		tether->setLabel(m_label.c_str());
 		tether->setMaxCharCount(m_maxLength);
 		tether->setPasswordMode(m_isPassword);
-		tether->setTextAlign(m_align);
+		tether->setAlignment(m_align == 0 ? Label::Alignment::Center : Label::Alignment::Left);
 
-		if (m_commonFilter == -1) {
-			tether->setFilter(m_filter.c_str());
+		if (m_customFilter) {
+			tether->setFilter(m_filter);
 		} else {
-			tether->setCommonFilter(static_cast<CommonFilter>(m_commonFilter));
+			tether->setCommonFilter(filterValues[m_commonFilter]);
 		}
 
-		tether->setWidth(getContentWidth());
+		tether->setContentWidth(getContentWidth());
 		setContentSize(tether->getContentSize());
 
 		VirtualNode::updateTether();

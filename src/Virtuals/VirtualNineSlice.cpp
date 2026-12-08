@@ -30,7 +30,7 @@ public:
         m_spriteName = obj["spriteName"].asString().unwrapOr("GJ_square01.png");
 
         auto spr = CCSprite::create(m_spriteName.c_str());
-        if (!spr || spr->getUserObject("geode.texture-loader/fallback")) 
+        if (!spr || spr->isUsingFallback()) 
             m_spriteName = "GJ_square01.png";
 
         
@@ -50,7 +50,7 @@ public:
     void updateTether() override {
         if (m_frameDirty) {
             auto spr = CCSprite::create(m_spriteName.c_str());
-            if (spr && !spr->getUserObject("geode.texture-loader/fallback")) {
+            if (spr && !spr->isUsingFallback()) {
                 replaceTether(NineSlice::create(m_spriteName.c_str()));
             }
         }

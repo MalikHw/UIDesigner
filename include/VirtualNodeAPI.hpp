@@ -1,16 +1,12 @@
 #pragma once
 #include <Geode/utils/cocos.hpp>
 #include <VirtualDOMAPI.hpp>
+#include <Geode/loader/EventExport.hpp>
 #include <matjson.hpp>
 
+#undef MY_MOD_ID
 #define MY_MOD_ID "camila314.uidesigner"
 using namespace geode::prelude;
-
-#ifndef GEODE_DEFINE_EVENT_EXPORTS
-#define $_export(...) GEODE_EVENT_EXPORT_NORES(__VA_ARGS__)
-#else
-#define $_export(...)
-#endif
 
 namespace uidesigner {
     class VirtualNode : public CCNode {
@@ -25,33 +21,31 @@ namespace uidesigner {
     public:
         VirtualNode() { init(); }
 
-        bool init() override $_export(&VirtualNode::init, (this));
-        void addChild(CCNode* a, int b, int c) override $_export(&VirtualNode::addChild, (this, a, b, c));
-        void removeFromParent() override $_export(&VirtualNode::removeFromParent, (this));
-        void update(float dt) override $_export(&VirtualNode::update, (this, dt));
+        // virtuals stay inline so other mods get a vtable, they just forward to the exported *Impl fns
+        bool init() override { return initImpl(); }
+        void addChild(CCNode* a, int b, int c) override { addChildImpl(a, b, c); }
+        void removeFromParent() override { removeFromParentImpl(); }
+        void update(float dt) override { updateImpl(dt); }
 
-        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, replaceTether, (CCNode*), (this, node));
+        virtual void settings() { settingsImpl(); }
+        virtual void updateTether() { updateTetherImpl(); }
+        virtual std::string emitCode(int indent = 0) { return emitCodeImpl(indent); }
+        virtual void addTetherChild(VirtualNode* a) { addTetherChildImpl(a); }
+        virtual matjson::Value exportJSON() { return exportJSONImpl(); }
+        virtual void importJSON(matjson::Value value) { importJSONImpl(std::move(value)); }
 
-        virtual void settings() $_export(&VirtualNode::settings, (this));
-        virtual void updateTether() $_export(&VirtualNode::updateTether, (this));
-        virtual std::string emitCode(int indent = 0) $_export(&VirtualNode::emitCode, (this, indent));
-        virtual void addTetherChild(VirtualNode* a) $_export(&VirtualNode::addTetherChild, (this, a));
-        virtual matjson::Value exportJSON() $_export(&VirtualNode::exportJSON, (this));
-        virtual void importJSON(matjson::Value value) $_export(&VirtualNode::importJSON, (this, value));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, bool, initImpl, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, addChildImpl, (CCNode* a, int b, int c), (this, a, b, c));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, removeFromParentImpl, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, updateImpl, (float dt), (this, dt));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, settingsImpl, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, updateTetherImpl, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, std::string, emitCodeImpl, (int indent), (this, indent));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, addTetherChildImpl, (VirtualNode* a), (this, a));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, matjson::Value, exportJSONImpl, (), (this));
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, importJSONImpl, (matjson::Value value), (this, value));
 
+        GEODE_EVENT_EXPORT_MEMBER(VirtualNode, void, replaceTether, (CCNode* tether), (this, tether));
         GEODE_EVENT_EXPORT_MEMBER(VirtualNode, std::string, emitAttributes, (matjson::Value json, int indent = 0), (this, json, indent));
     };
-
-    #ifdef GEODE_DEFINE_EVENT_EXPORTS
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::init, (this));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::addChild, (this, a, b, c));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::removeFromParent, (this));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::update, (this, dt));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::settings, (this));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::updateTether, (this));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::emitCode, (this, indent));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::addTetherChild, (this, a));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::exportJSON, (this));
-        GEODE_EVENT_EXPORT_NORES(&VirtualNode::importJSON, (this, value));
-    #endif
 }

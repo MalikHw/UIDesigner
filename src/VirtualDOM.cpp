@@ -79,7 +79,7 @@ VirtualDOMManager::VirtualDOMManager() {
 
 					if (file.isOk() && *file) {
 						if (file::writeToJson(**file, json).isErr()) {
-							log::warn("Failed to export to {}", file.unwrap());
+							log::warn("Failed to export to {}", (**file).string());
 						}
 					}
 				});

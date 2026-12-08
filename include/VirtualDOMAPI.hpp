@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/loader/EventExport.hpp>
 
+#undef MY_MOD_ID
 #define MY_MOD_ID "camila314.uidesigner"
 using namespace geode::prelude;
 
@@ -16,7 +17,7 @@ namespace uidesigner {
 
         VirtualDOMManager();
     public:
-        GEODE_EVENT_EXPORT(VirtualDOMManager*, get, (), ());
+        GEODE_EVENT_EXPORT_MEMBER_STATIC(VirtualDOMManager*, get, (), ());
 
         virtual VirtualNode* initialize(CCLayer*);
         virtual void registerType(std::string_view name, VirtualCreator ctor);
@@ -48,10 +49,10 @@ namespace uidesigner {
 
     inline CCSprite* createSprite(std::string const& name) {
         auto spr = CCSprite::createWithSpriteFrameName(name.c_str());
-        if (!spr || spr->getUserObject("geode.texture-loader/fallback"))
+        if (!spr || spr->isUsingFallback())
             spr = CCSprite::create(name.c_str());
 
-        if (!spr || spr->getUserObject("geode.texture-loader/fallback"))
+        if (!spr || spr->isUsingFallback())
             return nullptr;
 
         return spr;
