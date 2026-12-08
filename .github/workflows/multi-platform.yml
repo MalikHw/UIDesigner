@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - '**'
-  workflow_dispatch: 
 
 jobs:
   build:
@@ -13,6 +12,8 @@ jobs:
       matrix:
         config:
         - target: win
+        - target: android32
+        - target: android64
 
     name: Build ${{ matrix.config.target }}
     runs-on: ubuntu-latest
